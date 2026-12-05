@@ -11,6 +11,7 @@ pub struct FindOtpArg {
 
 #[async_trait]
 pub trait OtpRepo: Send + Sync {
+    async fn save(&self, otp: &Otp) -> Result<(), OtpError>;
     async fn find(&self, args: &FindOtpArg) -> Result<Otp, OtpError>;
     async fn update_to_use(&self, args: &FindOtpArg) -> Result<(), OtpError>;
 }

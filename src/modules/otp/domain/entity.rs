@@ -6,6 +6,7 @@ pub struct Otp {
     pub trx_id: String,
     pub category: String,
     pub is_used: bool,
+    pub note: Option<String>,
     pub expired_at: DateTime<Utc>,
     pub created_by: Uuid,
 }

@@ -18,6 +18,26 @@ impl OtpRepoImpl {
 
 #[async_trait]
 impl OtpRepo for OtpRepoImpl {
+    async fn save(&self, otp: &Otp) -> Result<(), OtpError> {
+        sqlx::query!(
+            r#"
+                INSERT INTO otp (otp, trx_id, category, expired_at, note, created_by)
+                VALUES ($1, $2, $3, $4, $5, $6)
+            "#,
+            otp.code,
+            otp.trx_id,
+            otp.category,
+            otp.expired_at,
+            otp.note,
+            otp.created_by
+        )
+        .execute(&self.db)
+        .await
+        .map_err(|err| OtpError::Internal(err.to_string()))?;
+
+        Ok(())
+    }
+
     async fn find(&self, args: &FindOtpArg) -> Result<Otp, OtpError> {
         let row = sqlx::query!(
             r#"
@@ -35,6 +55,7 @@ impl OtpRepo for OtpRepoImpl {
             trx_id: otp.trx_id,
             category: otp.category,
             is_used: otp.used_at.is_some(),
+            note: otp.note,
             expired_at: otp.expired_at,
             created_by: otp.created_by,
         })
